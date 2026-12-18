@@ -26,5 +26,5 @@ return [
 
     // Адрес, на который уходят обращения из формы обратной связи
     // (корпоративный адрес АО «ВОЛ-ОПТИКА-ПРО»).
-    'EMAIL_ADMIN' => 'admin@example.com',
+    'EMAIL_ADMIN' => 'mbarinov@voloptika.ru',
 ];

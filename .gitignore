@@ -1,6 +1,9 @@
 # Секреты и локальные настройки — не коммитить
 *.local.php
 .env
+sync.env
+export_state.json
+prod_hashes.txt
 cohere-usage.jsonl
 cohere-debug-response.json
 
