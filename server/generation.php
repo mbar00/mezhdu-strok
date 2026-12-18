@@ -360,6 +360,149 @@ function recoverAuthorClause(string $beforeTrim): string
     return mb_substr($beforeTrim, $start);
 }
 
+/**
+ * Иноязычные вставки в тексте: латиница (кроме римских цифр и одиночной
+ * «i» в выражении «точки над i») и иероглифы.
+ */
+function foreignTokens(string $text): array
+{
+    $tokens = [];
+    if (preg_match_all('/[A-Za-z]+/u', $text, $matches, PREG_OFFSET_CAPTURE)) {
+        foreach ($matches[0] as [$word, $offset]) {
+            $lower = mb_strtolower($word);
+            $before = substr($text, max(0, $offset - 1), 1);
+            $after = substr($text, $offset + strlen($word), 1);
+            if ($lower === 'i' && preg_match('/[A-Za-z]/', $before . $after) !== 1) continue;
+            if ($word === mb_strtoupper($word) && preg_match('/^[IVXLCDM]+$/', $word) === 1) continue;
+            $tokens[$lower] = $word;
+        }
+    }
+    if (preg_match_all('/[\x{4E00}-\x{9FFF}\x{3400}-\x{4DBF}\x{3040}-\x{30FF}\x{F900}-\x{FAFF}]+/u', $text, $matches)) {
+        foreach ($matches[0] as $word) $tokens[$word] = $word;
+    }
+    return array_values($tokens);
+}
+
+/**
+ * Устойчивые обороты и смешанные написания: заменяются целиком.
+ */
+function foreignPhraseReplacements(): array
+{
+    return [
+        'newfound respect for the land he had crossed' => 'новым уважением к земле, которую он пересек',
+        'ни рыба nor ни морские волки' => 'ни рыба, ни морские волны',
+        'время seemed замедленным' => 'время казалось замедленным',
+        'у нас难得的机会' => 'у нас редкая возможность',
+        'где р宽宽地 растекалась' => 'где река широко растекалась',
+        'людям过去' => 'людям в прошлом',
+        'Иван Петрович,感动到几乎说不出话，感激но принял' => 'Иван Петрович, так тронут, что едва говорит, с благодарностью принял',
+        '感动到几乎说不出话' => 'так тронут, что едва говорит',
+        '感激но принял' => 'с благодарностью принял',
+        'только刚刚开始' => 'только что началось',
+        'сорвать最后一ые' => 'сорвать последние',
+        '最后一ые' => 'последние',
+        'он漫步 по' => 'он гулял по',
+        'подруга Sophie' => 'подруга София',
+        'письмо Sophie' => 'письмо Софии',
+        'мы все nodded' => 'мы все кивнули',
+        'Дети nodded' => 'Дети кивнули',
+        'Лена nodded' => 'Лена кивнула',
+        'кивнул и nodded' => 'кивнул и согласился',
+        'внутренним compass' => 'внутренним компасом',
+        'этого celestialа' => 'этого небесного',
+        'на моей tongue' => 'на моем языке',
+        'его melody' => 'его мелодию',
+        'пропаściach' => 'пропастях',
+        'ковертanka' => 'конвертка',
+        'карierre' => 'карьере',
+        'рucksack' => 'рюкзак',
+        'kивнули' => 'кивнули',
+        'с me навсегда' => 'со мной навсегда',
+        'я arrived у дома' => 'я добрался до дома',
+        'онаreflects небо' => 'она отражает небо',
+        'на horizon' => 'на горизонт',
+        'grand-празднику' => 'большому празднику',
+        "outpost'а" => 'аванпоста',
+        'но rewarding был' => 'но благодарным был',
+    ];
+}
+
+/**
+ * Отдельные иноязычные слова: заменяются с учётом границ слова.
+ */
+function foreignWordReplacements(): array
+{
+    return [
+        'outpost' => 'аванпост',
+        'nodded' => 'кивнул',
+        'suddenly' => 'вдруг',
+        'abruptly' => 'внезапно',
+        'carefully' => 'тщательно',
+        'happily' => 'счастливо',
+        'slightly' => 'слегка',
+        'trembled' => 'дрожали',
+        'desperately' => 'отчаянно',
+        'agreed' => 'согласились',
+        'caution' => 'осторожность',
+        'sturdy' => 'крепкий',
+        'nineteenth' => 'девятнадцатого',
+        'eccentric' => 'чудаковатый',
+        'smaller' => 'меньшие',
+        'sentinel' => 'страж',
+        'anticipation' => 'предвкушения',
+        'surprises' => 'сюрпризы',
+        'dusty' => 'пыльной',
+        'treasure' => 'сокровище',
+        'gleammed' => 'сияли',
+        'fragile' => 'хрупким',
+        'Sophie' => 'София',
+        'rusty' => 'ржавый',
+    ];
+}
+
+/**
+ * Убирает иноязычные вставки из текста: сначала устойчивые обороты,
+ * затем отдельные слова.
+ */
+function repairForeignWords(string $text): string
+{
+    $phrases = foreignPhraseReplacements();
+    uksort($phrases, static fn(string $a, string $b): int => mb_strlen($b) - mb_strlen($a));
+    foreach ($phrases as $from => $to) {
+        if (str_contains($text, $from)) $text = str_replace($from, $to, $text);
+    }
+    foreach (foreignWordReplacements() as $from => $to) {
+        $pattern = '/(?<![A-Za-zА-Яа-яЁё])' . preg_quote($from, '/') . '(?![A-Za-zА-Яа-яЁё])/ui';
+        $text = preg_replace_callback($pattern, static function (array $match) use ($to): string {
+            if (preg_match('/^[A-ZА-ЯЁ]/u', $match[0]) !== 1) return $to;
+            return mb_strtoupper(mb_substr($to, 0, 1)) . mb_substr($to, 1);
+        }, $text) ?? $text;
+    }
+    return $text;
+}
+
+/**
+ * Убирает иноязычные вставки из текста и из цитат примеров: цитаты
+ * должны оставаться дословными фрагментами текста.
+ */
+function repairStoryForeignWords(array $story): array
+{
+    if (!is_string($story['text'] ?? null)) return $story;
+    $text = repairForeignWords($story['text']);
+    if ($text === $story['text']) return $story;
+    $story['text'] = $text;
+    if (!is_array($story['rules'] ?? null)) return $story;
+    foreach ($story['rules'] as $category => $items) {
+        if (!is_array($items)) continue;
+        foreach ($items as $index => $item) {
+            if (is_array($item) && is_string($item['quote'] ?? null)) {
+                $story['rules'][$category][$index]['quote'] = repairForeignWords($item['quote']);
+            }
+        }
+    }
+    return $story;
+}
+
 function validRuleItems(?array $items, string $rule, string $text): array
 {
     $valid = [];
@@ -397,7 +540,7 @@ function textRuleChecks(string $text): array
     ];
 }
 
-function validateStory(array $story, ?int $maxLength = null, ?string $model = null): array
+function validateStory(array $story, ?int $maxLength = null, ?string $model = null, bool $allowForeign = false): array
 {
     if (SKIP_STORY_VALIDATION === true) {
         $story['title'] = trim((string) ($story['title'] ?? ''));
@@ -413,6 +556,11 @@ function validateStory(array $story, ?int $maxLength = null, ?string $model = nu
     }
     $story['title'] = trim($story['title']);
     $story['text'] = trim(str_replace(["\r\n", "\r"], "\n", $story['text']));
+    // Иноязычные вставки исправляются на месте: текст и цитаты примеров
+    // заменяются одним и тем же правилом, поэтому цитаты остаются
+    // дословными фрагментами текста.
+    $story = repairStoryForeignWords($story);
+    $foreign = foreignTokens($story['text']);
     $length = mb_strlen($story['text']);
     $maxLength ??= STORY_MAX_LENGTH;
     if ($length < STORY_MIN_LENGTH || $length > $maxLength) {
@@ -433,6 +581,13 @@ function validateStory(array $story, ?int $maxLength = null, ?string $model = nu
     if (preg_match('/[<>\x00-\x08\x0B\x0C\x0E-\x1F]/u', $story['text'])
         || preg_match_all('/[а-яё]/iu', $story['text']) < $length * 0.55) {
         throw new GenerationFailure('invalid_story', 'ИИ вернул текст неподходящего формата или языка. Создайте другую историю.');
+    }
+    if ($foreign !== [] && !$allowForeign) {
+        generationErrorLog('Totdict: иноязычные вставки [' . implode(', ', array_slice($foreign, 0, 10))
+            . '] title=' . $story['title'], $model);
+        throw new GenerationFailure('foreign_words',
+            'В тексте остались иноязычные слова (' . implode(', ', array_slice($foreign, 0, 3))
+            . '). Текст не принят; попробуйте создать новую историю.');
     }
 
     $passed = [];
@@ -489,7 +644,7 @@ function validateStory(array $story, ?int $maxLength = null, ?string $model = nu
     return $story;
 }
 
-function storyFromModelText(string $text, string $label, ?string $model = null): array
+function storyFromModelText(string $text, string $label, ?string $model = null, bool $allowForeign = false): array
 {
     $text = trim($text);
     if (str_starts_with($text, '```')) {
@@ -500,13 +655,13 @@ function storyFromModelText(string $text, string $label, ?string $model = null):
     try {
         $story = json_decode($text, true, 32, JSON_THROW_ON_ERROR);
         if (!is_array($story)) throw new JsonException('Expected object');
-        return validateStory($story, null, $model);
+        return validateStory($story, null, $model, $allowForeign);
     } catch (JsonException $error) {
         throw new GenerationFailure('invalid_response', $label . ' вернула некорректный JSON. Текст не сохранён.');
     }
 }
 
-function parseChatResponse(string $body, string $label = 'Локальная модель', ?string $model = null): array
+function parseChatResponse(string $body, string $label = 'Локальная модель', ?string $model = null, bool $allowForeign = false): array
 {
     try {
         $response = json_decode($body, true, 64, JSON_THROW_ON_ERROR);
@@ -525,13 +680,13 @@ function parseChatResponse(string $body, string $label = 'Локальная м�
         if (!is_string($text) || $text === '' || !empty($choice['message']['refusal'])) {
             throw new GenerationFailure('invalid_response', $label . ' не вернула текст рассказа.');
         }
-        return storyFromModelText($text, $label, $model);
+        return storyFromModelText($text, $label, $model, $allowForeign);
     } catch (JsonException $error) {
         throw new GenerationFailure('invalid_response', $label . ' вернула некорректный JSON. Текст не сохранён.');
     }
 }
 
-function parseCohereResponse(string $body, ?string $model = null): array
+function parseCohereResponse(string $body, ?string $model = null, bool $allowForeign = false): array
 {
     try {
         $response = json_decode($body, true, 64, JSON_THROW_ON_ERROR);
@@ -566,10 +721,10 @@ function parseCohereResponse(string $body, ?string $model = null): array
     if ($text === '') {
         throw new GenerationFailure('invalid_response', 'Cohere не вернула текст рассказа.');
     }
-    return storyFromModelText($text, 'Cohere', $model);
+    return storyFromModelText($text, 'Cohere', $model, $allowForeign);
 }
 
-function parseYandexResponse(string $body, ?string $model = null): array
+function parseYandexResponse(string $body, ?string $model = null, bool $allowForeign = false): array
 {
     try {
         $response = json_decode($body, true, 64, JSON_THROW_ON_ERROR);
@@ -627,10 +782,10 @@ function parseYandexResponse(string $body, ?string $model = null): array
     if ($text === '') {
         throw new GenerationFailure('invalid_response', 'Yandex GPT не вернула текст рассказа.');
     }
-    return storyFromModelText($text, 'Yandex GPT', $model);
+    return storyFromModelText($text, 'Yandex GPT', $model, $allowForeign);
 }
 
-function parseOllamaResponse(string $body, ?string $model = null): array
+function parseOllamaResponse(string $body, ?string $model = null, bool $allowForeign = false): array
 {
     try {
         $response = json_decode($body, true, 64, JSON_THROW_ON_ERROR);
@@ -655,7 +810,7 @@ function parseOllamaResponse(string $body, ?string $model = null): array
     if (!is_string($text) || $text === '') {
         throw new GenerationFailure('invalid_response', 'Ollama не вернула текст рассказа.');
     }
-    return storyFromModelText($text, 'Ollama', $model);
+    return storyFromModelText($text, 'Ollama', $model, $allowForeign);
 }
 
 function recordCohereUsage(string $body, array $config): void
@@ -702,9 +857,9 @@ function recordCohereUsage(string $body, array $config): void
     }
 }
 
-function generationPayload(array $config, string $genre): array
+function generationPayload(array $config, string $genre, ?string $prompt = null): array
 {
-    $prompt = generationPrompt($genre);
+    $prompt ??= generationPrompt($genre);
     if ($config['provider'] === 'yandex') {
         $schema = storySchema();
         $schema['properties']['text']['minLength'] = 2300;
@@ -841,24 +996,77 @@ function requestGenerationApi(array $config, array $payload): string
     return $body;
 }
 
+function parseModelBody(array $config, string $body, bool $allowForeign = false): array
+{
+    if ($config['provider'] === 'cohere') {
+        try {
+            return parseCohereResponse($body, $config['model'], $allowForeign);
+        } finally {
+            recordCohereUsage($body, $config);
+        }
+    }
+    if ($config['provider'] === 'yandex') {
+        return parseYandexResponse($body, $config['model'], $allowForeign);
+    }
+    if ($config['provider'] === 'ollama') {
+        return parseOllamaResponse($body, $config['model'], $allowForeign);
+    }
+    return parseChatResponse($body, $config['label'], $config['model'], $allowForeign);
+}
+
+/**
+ * Задание на исправление иноязычных вставок: модель возвращает тот же
+ * JSON с исправленным текстом и примерами.
+ */
+function repairPrompt(array $story, array $foreign): string
+{
+    $words = implode(', ', array_map(static fn(string $word): string => '«' . $word . '»', $foreign));
+    $text = (string) ($story['text'] ?? '');
+    $rules = json_encode($story['rules'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    return <<<PROMPT
+Ты редактор русских учебных текстов. В тексте остались иноязычные вставки: {$words}.
+Замени каждую иноязычную вставку подходящим по смыслу русским словом или выражением. Весь остальной текст, его объём, сюжет и языковые конструкции оставь без изменений. Римские цифры (например, XVIII) и одиночная «i» в выражении «точки над i» иноязычными вставками не считаются — их не меняй.
+Верни тот же JSON по указанной схеме: title, text, rules. В rules.direct_speech, rules.subordinate, rules.coordinate по два объекта: quote — ТОЧНАЯ цитата полного предложения из ИСПРАВЛЕННОГО text; explanation — краткое верное объяснение правила. В rules.nn ровно шесть объектов: четыре отдельных слова с НН из text и два прилагательных с одной Н; explanation объясняет конкретное написание. Все quote должны встречаться в text дословно, с тем же регистром. Не выводи рассуждения — верни только один валидный JSON-объект.
+
+Текст для исправления:
+{$text}
+
+Примеры из прежней версии текста (цитаты приведи в соответствие с исправленным текстом):
+{$rules}
+PROMPT;
+}
+
+/**
+ * Повторный запрос к модели: исправить иноязычные вставки в готовом тексте.
+ */
+function repairStoryWithModel(array $config, array $story, array $foreign, string $genre): array
+{
+    generationLog('Модель: ' . $config['label'] . ' / ' . $config['model']
+        . '. Исправление иноязычных вставок: ' . implode(', ', array_slice($foreign, 0, 10)));
+    $body = requestGenerationApi($config, generationPayload($config, $genre, repairPrompt($story, $foreign)));
+    return parseModelBody($config, $body);
+}
+
 function generateStory(array $config, string $genre): array
 {
     generationLog('Модель: ' . $config['label'] . ' / ' . $config['model']
         . '. Начата генерация (max_tokens=' . $config['max_tokens'] . ', timeout=' . $config['timeout']
         . ($config['provider'] === 'yandex' ? ', reasoning_effort=' . ($config['reasoning_effort'] ?? 'default') : '') . ').');
     $body = requestGenerationApi($config, generationPayload($config, $genre));
-    if ($config['provider'] === 'cohere') {
+    // Сначала разбор без жёсткого отказа по иноязычным вставкам: словарь
+    // уже починил известные случаи, а неизвестные попробуем исправить запросом.
+    $story = parseModelBody($config, $body, true);
+    $foreign = foreignTokens((string) ($story['text'] ?? ''));
+    if ($foreign !== []) {
+        generationErrorLog('Totdict: иноязычные вставки в готовом тексте: ' . implode(', ', array_slice($foreign, 0, 10)));
         try {
-            $story = parseCohereResponse($body, $config['model']);
-        } finally {
-            recordCohereUsage($body, $config);
+            $story = repairStoryWithModel($config, $story, $foreign, $genre);
+        } catch (Throwable $error) {
+            // Модель не справилась с починкой: остаётся словарная версия,
+            // строгая проверка отклонит текст, если вставки остались.
+            generationErrorLog('Totdict: починка моделью не удалась: ' . $error->getMessage());
+            $story = validateStory($story, null, $config['model'] ?? null);
         }
-    } elseif ($config['provider'] === 'yandex') {
-        $story = parseYandexResponse($body, $config['model']);
-    } elseif ($config['provider'] === 'ollama') {
-        $story = parseOllamaResponse($body, $config['model']);
-    } else {
-        $story = parseChatResponse($body, $config['label'], $config['model']);
     }
     $story['genre'] = $genre;
     $story['source'] = 'ai';

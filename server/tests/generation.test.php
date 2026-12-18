@@ -152,6 +152,23 @@ check(textRuleChecks('Он сказал: "Привет"')['colon'], 'Colon befor
 check(textRuleChecks('Он сказал: «Привет»')['colon'], 'Colon before guillemets counts as a colon');
 check(str_contains(generationPrompt('Детектив'), '«»)'), 'Prompt mentions guillemets');
 check(str_contains(generationPrompt('Детектив'), 'прямые двойные кавычки'), 'Prompt allows straight double quotes');
+// Иноязычные вставки: известные случаи чинятся по словарю, неизвестные — отказ.
+check(in_array('nodded', foreignTokens('Он кивнул и said "nodded"'), true), 'English word detected');
+check(foreignTokens('Расставить все точки над i') === [], 'Standalone i is not a foreign word');
+check(foreignTokens('Издание поэта XVIII века') === [], 'Roman numerals are not foreign words');
+check(foreignTokens('Мы помогаем людям过去') === ['过去'], 'CJK fragment detected');
+check(repairForeignWords('— Я nodded, и я понял') === '— Я кивнул, и я понял', 'Known English word repaired');
+check(repairForeignWords('Инструмент был rusty, но он работал') === 'Инструмент был ржавый, но он работал', 'Rusted tool repaired');
+check(repairForeignWords('Ветер не шептал о пропаściach') === 'Ветер не шептал о пропастях', 'Mixed-script word repaired');
+$foreignStory = $fixture;
+$foreignStory['text'] = $fixture['text'] . ' Наконец он nodded.';
+$validatedForeign = validateStory($foreignStory);
+check(!str_contains($validatedForeign['text'], 'nodded') && str_contains($validatedForeign['text'], 'кивнул'), 'Foreign word removed from the story');
+$unknownStory = $fixture;
+$unknownStory['text'] = $fixture['text'] . ' И тут же zzzword.';
+rejected(fn() => validateStory($unknownStory), 'foreign_words', 'Unknown foreign word rejected');
+$lenient = validateStory($unknownStory, null, null, true);
+check(str_contains($lenient['text'], 'zzzword'), 'Lenient mode keeps unknown foreign words for the model to fix');
 check(str_contains(generationPrompt('Фэнтези'), 'Не цитируй'), 'Prompt excludes borrowed works');
 check(str_contains(generationPrompt('Фэнтези'), 'строго от 2300 до 3100') && str_contains(generationPrompt('Фэнтези'), 'не менее 32 предложений'), 'Prompt length matches validation and requires substantive paragraphs');
 $configPath = tempnam(sys_get_temp_dir(), 'totdict-llm-test-');
