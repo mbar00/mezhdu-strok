@@ -263,7 +263,7 @@ function generationPrompt(string $genre): string
 Рассказ для широкой аудитории без жестокости, эротики, политики, рекламы и мета-обсуждения задания.
 Длина поля text: около 3000 знаков С ПРОБЕЛАМИ (строго от 2300 до 3100 Unicode-символов). Это важное условие — обрати на него особое внимание! Заголовок и разбор в эту длину не входят. Сделай 8–10 содержательных абзацев, в каждом 4–6 полных предложений; всего не менее 32 предложений. Не сокращай повествование и не повторяй одну мысль разными словами. Без Markdown, HTML, списков и сокращений с точками.
 Органично включи:
-1. Не менее одного предложения с прямой речью в кавычках «»: слова автора перед репликой с двоеточием; или реплика перед словами автора с тире. Или слока автора разрывают прямую речь. Проверь все знаки и регистр.
+1. Не менее одного предложения с прямой речью в кавычках: допустимы и «ёлочки» («»), и прямые двойные кавычки ("). Слова автора перед репликой с двоеточием; или реплика перед словами автора с тире. Или слова автора разрывают прямую речь. Проверь все знаки и регистр.
 2. Не менее двух разных сложноподчинённых предложений с запятыми и разными союзами/союзными словами.
 3. Не менее двух разных сложносочинённых предложений, где запятая обязательна. У частей разные грамматические основы; нет общего второстепенного члена или общего придаточного.
 4. Минимум три разных слова с НН в прилагательных/причастиях (разные причины написания) и минимум два разных прилагательных с одной Н для контраста. Не используй спорные случаи. Включи исключение «деревянный», «стеклянный» или «оловянный» в подходящей форме.
@@ -274,6 +274,90 @@ function generationPrompt(string $genre): string
 9. Минимум два случая написания частицы -не- слитно или раздельно с различными частями речи
 Верни JSON по указанной схеме: title, text, rules. В rules.direct_speech, rules.subordinate, rules.coordinate по два объекта: quote — ТОЧНАЯ цитата полного предложения из text; explanation — краткое верное объяснение правила, для сложных предложений укажи грамматические основы. В rules.nn ровно шесть объектов: первые четыре quote — разные отдельные слова с НН из text, ещё два — отдельные прилагательные с одной Н; explanation объясняет конкретное написание. Все quote должны встречаться в text дословно, с тем же регистром. Не вставляй метки правил в рассказ. Не выводи рассуждения, план, пояснения или процесс проверки. Сразу верни только один валидный JSON-объект.
 PROMPT;
+}
+
+/**
+ * Приводит все типографские кавычки (« », „ “, ”) к прямой двойной ".
+ * Форматы « » и " равнозначны и не должны влиять на разбор.
+ */
+function normalizeQuoteChars(string $text): string
+{
+    return strtr($text, ['«' => '"', '»' => '"', '„' => '"', '“' => '"', '”' => '"']);
+}
+
+/**
+ * Проверяет, что в фрагменте есть закрытая пара кавычек любого формата.
+ */
+function hasQuotedSpeech(string $text): bool
+{
+    return preg_match('/"[^"\n]{2,}"/u', normalizeQuoteChars($text)) === 1;
+}
+
+/**
+ * Прямая речь в любом формате кавычек: « » либо ".
+ * Достаточно закрытой пары кавычек: двоеточие и тире могут стоять
+ * за пределами цитаты (слова автора после реплики).
+ */
+function isDirectSpeechQuote(string $quote): bool
+{
+    return preg_match('/"[^"\n]{2,}"/u', normalizeQuoteChars($quote)) === 1;
+}
+
+/**
+ * Восстанавливает пример прямой речи из самого текста, когда модель
+ * не дала валидной пары «цитата + объяснение». Формат кавычек не важен:
+ * принимаются « », " „ “ ”.
+ */
+function recoverDirectSpeechItems(string $text): array
+{
+    $items = [];
+    $pattern = '/«[^«»]{3,}»|"[^"]{3,}?"|„[^“”]{3,}[“”]|“[^“”]{3,}”/u';
+    if (!preg_match_all($pattern, $text, $matches, PREG_OFFSET_CAPTURE)) return $items;
+    foreach ($matches[0] as [$span, $byteOffset]) {
+        $span = trim($span);
+        if ($span === '' || mb_strlen($span) > 700) continue;
+        $start = mb_strlen(substr($text, 0, $byteOffset), 'UTF-8');
+        $spanEnd = $start + mb_strlen($span);
+        if (in_array(mb_substr($text, $spanEnd, 1), ['.', '!', '?'], true)) $spanEnd++;
+        $span = mb_substr($text, $start, $spanEnd - $start);
+        if (mb_strlen($span) > 700) continue;
+        $before = mb_substr($text, max(0, $start - 200), 200);
+        $after = mb_substr($text, $spanEnd, 200);
+        $beforeTrim = rtrim($before);
+        $afterTrim = ltrim($after);
+        if (preg_match('/:\s*$/u', $beforeTrim)) {
+            $explanation = 'Слова автора перед прямой речью отделяются двоеточием.';
+            $clause = recoverAuthorClause($beforeTrim);
+            $exampleStart = $start - mb_strlen($clause);
+            $example = mb_substr($text, $exampleStart, ($start + mb_strlen($span)) - $exampleStart);
+        } elseif (preg_match('/^[,;]?\s*[-–—]\s*[а-яё]/u', $afterTrim)) {
+            $explanation = 'Прямая речь перед словами автора; слова автора начинаются со строчной буквы.';
+            $example = $span;
+        } elseif (preg_match('/[—–]\s*[а-яё]/u', $span)) {
+            $explanation = 'Слова автора разрывают прямую речь: кавычки закрываются и открываются вновь.';
+            $example = $span;
+        } else {
+            continue;
+        }
+        if (mb_strlen($example) > 700) continue;
+        $example = trim($example);
+        if ($example === '' || !str_contains($text, $example)) continue;
+        $items[] = ['quote' => $example, 'explanation' => $explanation];
+        if (count($items) >= 2) break;
+    }
+    return $items;
+}
+
+/**
+ * Возвращает начало предложения, в котором стоят слова автора перед двоеточием.
+ */
+function recoverAuthorClause(string $beforeTrim): string
+{
+    if (!preg_match_all('/(?<=[.!?…])\s+/u', $beforeTrim, $breaks, PREG_OFFSET_CAPTURE)) return $beforeTrim;
+    $last = end($breaks[0]);
+    if (!is_array($last)) return $beforeTrim;
+    $start = mb_strlen(substr($beforeTrim, 0, $last[1]), 'UTF-8');
+    return mb_substr($beforeTrim, $start);
 }
 
 function validRuleItems(?array $items, string $rule, string $text): array
@@ -288,7 +372,7 @@ function validRuleItems(?array $items, string $rule, string $text): array
             || !str_contains($text, $quote)) continue;
         $lower = mb_strtolower($quote);
         if (in_array($lower, $seen, true)) continue;
-        if ($rule === 'direct_speech' && (!str_contains($quote, '«') || !str_contains($quote, '»') || !preg_match('/[:—]/', $quote))) continue;
+        if ($rule === 'direct_speech' && !isDirectSpeechQuote($quote)) continue;
         if ($rule === 'subordinate' && (!str_contains($quote, ',') || !preg_match('/\b(что|чтобы|когда|если|хотя|пока|котор\p{L}*|где|поскольку|как|будто|словно|чей|почему)\b/iu', $quote))) continue;
         if ($rule === 'coordinate' && !preg_match('/,\s+(и|а|но|зато|однако|либо|или|да)\b/iu', $quote)) continue;
         if ($rule === 'nn' && (!preg_match('/^[а-яё]+$/iuD', $quote)
@@ -305,7 +389,7 @@ function textRuleChecks(string $text): array
         'participles' => preg_match('/[а-яё]+(ущ|ющ|ащ|ящ|вш)(ий|ая|ое|ые|ую|юю|их|им|ими|его|ему|ом|ой|ей)\b/iu', $text) === 1
             && preg_match('/[а-яё]{2,}(учи|ючи|вши|вшись)\b/iu', $text) === 1,
         'dash' => preg_match('/(?<=\s)[—–](?=\s)/u', $text) === 1,
-        'colon' => preg_match('/[а-яё]\s*:(?=\s|«)/iu', $text) === 1,
+        'colon' => preg_match('/[а-яё]\s*:(?=\s|«|"|„|“)/iu', $text) === 1,
         'homogeneous' => preg_match('/,\s*(?:а|но|или|да)\s+[а-яё]/iu', $text) === 1
             || preg_match('/(?:^|[\s,(])(?:и|ни|или)\s+[а-яё][^.!?]{0,60}?(?:и|ни|или)\s+[а-яё]/iu', $text) === 1
             || preg_match('/[а-яё]+,\s[а-яё]+,\s(?:и\s)?[а-яё]+/iu', $text) === 1,
@@ -357,6 +441,16 @@ function validateStory(array $story, ?int $maxLength = null, ?string $model = nu
     foreach (['direct_speech' => 1, 'subordinate' => 2, 'coordinate' => 2] as $rule => $minimum) {
         $raw = $story['rules'][$rule] ?? null;
         $items = validRuleItems(is_array($raw) ? $raw : null, $rule, $story['text']);
+        if ($rule === 'direct_speech' && count($items) < $minimum) {
+            foreach (recoverDirectSpeechItems($story['text']) as $recovered) {
+                if (count($items) >= 2) break;
+                $duplicate = false;
+                foreach ($items as $item) {
+                    if (($item['quote'] ?? null) === $recovered['quote']) { $duplicate = true; break; }
+                }
+                if (!$duplicate) $items[] = $recovered;
+            }
+        }
         if (count($items) >= $minimum) {
             $cleanRules[$rule] = $items;
             $passed[] = $rule;

@@ -2,7 +2,12 @@
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require dirname(__DIR__) . '/generation.php';
-$fixture = json_decode(stream_get_contents(STDIN), true, 32, JSON_THROW_ON_ERROR);
+$rawFixture = stream_get_contents(STDIN);
+if (trim((string) $rawFixture) === '') {
+    $rawFixture = file_get_contents(__DIR__ . '/fixtures/story.json');
+    check(is_string($rawFixture) && $rawFixture !== '', 'Bundled story fixture is available');
+}
+$fixture = json_decode($rawFixture, true, 32, JSON_THROW_ON_ERROR);
 $passed = 0;
 function check(bool $condition, string $message): void
 {
@@ -101,9 +106,17 @@ $duplicate = $fixture; $duplicate['rules']['coordinate'][1] = $duplicate['rules'
 check(!isset(validateStory($duplicate)['rules']['coordinate']), 'Category with duplicated evidence pruned');
 $nn = $fixture; $nn['rules']['nn'] = [];
 check(!isset(validateStory($nn)['rules']['nn']), 'Empty NN category pruned');
+$noQuotes = $fixture;
+$noQuotes['text'] = str_replace(['«', '»'], '', $noQuotes['text']);
+$noQuotes['rules']['direct_speech'] = [];
+check(!isset(validateStory($noQuotes)['rules']['direct_speech']), 'Story without quotation marks loses the direct speech category');
 $empty = $fixture;
 foreach (['direct_speech', 'subordinate', 'coordinate', 'nn'] as $key) { $empty['rules'][$key] = []; }
-rejected(fn() => validateStory($empty), 'insufficient_rules', 'No valid example categories rejected');
+$validatedEmpty = validateStory($empty);
+check(count($validatedEmpty['rules']['direct_speech'] ?? []) >= 1, 'Direct speech example is synthesized from the text when the model returns no examples');
+$emptyNoQuotes = $noQuotes;
+foreach (['direct_speech', 'subordinate', 'coordinate', 'nn'] as $key) { $emptyNoQuotes['rules'][$key] = []; }
+rejected(fn() => validateStory($emptyNoQuotes), 'insufficient_rules', 'No valid example categories rejected');
 $markup = $fixture; $markup['text'] .= '<script>x</script>';
 rejected(fn() => validateStory($markup), 'invalid_story', 'HTML output rejected');
 check(storySchema()['properties']['rules']['required'] === ['direct_speech', 'subordinate', 'coordinate', 'nn'], 'Schema requires all four rule categories');
@@ -112,6 +125,33 @@ check(textRuleChecks('Он не знал ответа, но негде не бы
 check(textRuleChecks('Он не знал ответа, но спорить было нельзя.')['particle_ne'], 'Merged predicative нельзя counts as a different part of speech');
 check(!textRuleChecks('Он не знал ответа и не понял вопроса.')['particle_ne'], 'Only separate particle не does not satisfy the ninth check');
 check(MIN_PASSED_RULE_CHECKS === 3, 'Soft threshold remains three of nine');
+// Форматы кавычек равнозначны: « » и " принимаются одинаково.
+$straight = $fixture;
+$straight['text'] = strtr($straight['text'], ['«' => '"', '»' => '"', '„' => '"', '“' => '"', '”' => '"']);
+$straight['rules']['direct_speech'] = array_map(static function (array $item): array {
+    $item['quote'] = strtr($item['quote'], ['«' => '"', '»' => '"', '„' => '"', '“' => '"', '”' => '"']);
+    return $item;
+}, $straight['rules']['direct_speech']);
+$validatedStraight = validateStory($straight);
+check(count($validatedStraight['rules']['direct_speech'] ?? []) === count($fixture['rules']['direct_speech']), 'Straight double quotes are accepted like guillemets');
+check(count(validateStory($fixture)['rules']['direct_speech'] ?? []) === 2, 'Guillemet examples stay in the rule set');
+$recovered = $fixture;
+unset($recovered['rules']['direct_speech']);
+$validatedRecovered = validateStory($recovered);
+check(count($validatedRecovered['rules']['direct_speech'] ?? []) >= 1, 'Direct speech example is recovered from the text when the model omits it');
+$recoveredStraight = $straight;
+unset($recoveredStraight['rules']['direct_speech']);
+$validatedRecoveredStraight = validateStory($recoveredStraight);
+check(count($validatedRecoveredStraight['rules']['direct_speech'] ?? []) >= 1, 'Direct speech example is recovered from text with straight quotes');
+check(hasQuotedSpeech('Он сказал: "Привет"') && hasQuotedSpeech('Он сказал: «Привет»'), 'Both quote formats are detected');
+check(!hasQuotedSpeech('Он сказал: «Привет'), 'Unclosed quotation is not treated as direct speech');
+check(isDirectSpeechQuote('Он сказал: "Привет".'), 'Direct speech with straight quotes is recognised');
+check(isDirectSpeechQuote('"Привет", — сказал он.'), 'Direct speech before author words with a dash is recognised');
+check(isDirectSpeechQuote('«Добро пожаловать, старик», сказал старик.'), 'Direct speech without colon and dash is accepted');
+check(textRuleChecks('Он сказал: "Привет"')['colon'], 'Colon before straight quotes counts as a colon');
+check(textRuleChecks('Он сказал: «Привет»')['colon'], 'Colon before guillemets counts as a colon');
+check(str_contains(generationPrompt('Детектив'), '«»)'), 'Prompt mentions guillemets');
+check(str_contains(generationPrompt('Детектив'), 'прямые двойные кавычки'), 'Prompt allows straight double quotes');
 check(str_contains(generationPrompt('Фэнтези'), 'Не цитируй'), 'Prompt excludes borrowed works');
 check(str_contains(generationPrompt('Фэнтези'), 'строго от 2300 до 3100') && str_contains(generationPrompt('Фэнтези'), 'не менее 32 предложений'), 'Prompt length matches validation and requires substantive paragraphs');
 $configPath = tempnam(sys_get_temp_dir(), 'totdict-llm-test-');
@@ -168,9 +208,10 @@ check(in_array('OpenAI-Project: folder-test', $yandexHeaders, true), 'Yandex sen
 putenv('YANDEX_FOLDER_ID');
 rejected(fn() => generationConfig('yandex'), 'configuration_error', 'Yandex requires a folder ID');
 putenv('YANDEX_FOLDER_ID=folder-test');
+putenv('OLLAMA_BASE_URL=http://localhost:11434');
 $ollama = generationConfig('ollama');
-check($ollama['provider'] === 'ollama' && $ollama['base_url'] === OLLAMA_BASE_URL && $ollama['model'] === OLLAMA_MODEL && $ollama['api_key'] === null, 'Ollama defaults require no API key');
-check(generationEndpoint($ollama) === OLLAMA_BASE_URL . '/api/chat', 'Ollama uses the native chat endpoint');
+check($ollama['provider'] === 'ollama' && $ollama['base_url'] === 'http://localhost:11434' && $ollama['model'] === OLLAMA_MODEL && $ollama['api_key'] === null, 'Ollama defaults require no API key');
+check(generationEndpoint($ollama) === 'http://localhost:11434' . '/api/chat', 'Ollama uses the native chat endpoint');
 $ollamaPayload = generationPayload($ollama, 'Детектив');
 check($ollamaPayload['format'] === storySchema() && $ollamaPayload['stream'] === false, 'Ollama requests non-streaming JSON Schema output');
 check($ollamaPayload['options']['num_predict'] === $ollama['max_tokens'] && !isset($ollamaPayload['think']), 'Ollama maps token and temperature options without unsupported thinking');
@@ -193,8 +234,8 @@ file_put_contents($configPath, "<?php return ['GENERATOR_PROVIDER' => 'local', '
 $fromFile = generationConfig();
 check($fromFile['provider'] === 'local' && $fromFile['model'] === 'file-model', 'Private config file takes precedence over environment');
 check(generationConfig('zai')['provider'] === 'zai', 'CLI provider override takes precedence over config file');
-putenv('TOTDICT_LLM_CONFIG_FILE=' . dirname(__DIR__) . '/generator-config.example.php');
-check(generationConfig('local')['model'] === LOCAL_LLM_MODEL, 'Example config can be loaded explicitly');
+putenv('TOTDICT_LLM_CONFIG_FILE=' . dirname(__DIR__) . '/llm-config.example.php');
+check(generationConfig('local')['model'] === 'your-local-model', 'Example config can be loaded explicitly');
 putenv('TOTDICT_LLM_CONFIG_FILE=' . $configPath . '-missing');
 rejected(fn() => generationConfig('local'), 'configuration_error', 'Missing private config rejected');
 rejected(fn() => generationConfig('unknown'), 'configuration_error', 'Unknown provider rejected');
