@@ -1,0 +1,7 @@
+DirectoryIndex td_hopto.html
+
+# Файлы генерации текста (generation.php, queue.php, fill_queue.php) и конфигурации
+# лежат ВНЕ публичной папки. Укажите реальные пути при развёртывании.
+SetEnv TOTDICT_PRIVATE_DIR /путь/к/серверной/части
+SetEnv TOTDICT_DB_CONFIG_FILE /путь/к/серверной/части/db-config.local.php
+SetEnv TOTDICT_LLM_CONFIG_FILE /путь/к/серверной/части/llm-config.local.php

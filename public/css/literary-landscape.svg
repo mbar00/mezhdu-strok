@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 650" fill="none">
+  <title>Пейзаж между строк</title>
+  <desc>Открытая книга, тихие холмы и воображаемая библиотека среди деревьев. Оригинальная иллюстрация в оттенках шалфея и старой бумаги.</desc>
+  <defs>
+    <linearGradient id="distant-hill" x1="578" y1="207" x2="578" y2="520" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#dfe5d2"/>
+      <stop offset="1" stop-color="#ced8ba"/>
+    </linearGradient>
+    <linearGradient id="near-hill" x1="838" y1="337" x2="484" y2="702" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b9c7a2"/>
+      <stop offset="1" stop-color="#d7debe"/>
+    </linearGradient>
+    <linearGradient id="left-page" x1="486" y1="421" x2="687" y2="489" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fffdf1"/>
+      <stop offset=".76" stop-color="#f2ebd5"/>
+      <stop offset="1" stop-color="#d5c8a5"/>
+    </linearGradient>
+    <linearGradient id="right-page" x1="677" y1="479" x2="871" y2="414" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e2d8b9"/>
+      <stop offset=".18" stop-color="#fffbed"/>
+      <stop offset="1" stop-color="#f3eedc"/>
+    </linearGradient>
+    <linearGradient id="arch-shadow" x1="685" y1="188" x2="803" y2="353" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#56705b"/>
+      <stop offset="1" stop-color="#718367"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="278" y1="369" x2="850" y2="392" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#edf0e5" stop-opacity="0"/>
+      <stop offset=".43" stop-color="#edf0e5" stop-opacity=".86"/>
+      <stop offset="1" stop-color="#edf0e5" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="paper-grain" width="47" height="39" patternUnits="userSpaceOnUse">
+      <path d="M5 11h2m27 13h1m-16 9h2m18-29h2" stroke="#637550" stroke-opacity=".11" stroke-width="1"/>
+      <circle cx="12" cy="27" r=".65" fill="#637550" fill-opacity=".11"/>
+      <circle cx="28" cy="6" r=".6" fill="#637550" fill-opacity=".13"/>
+    </pattern>
+    <pattern id="wall-lines" width="18" height="13" patternUnits="userSpaceOnUse">
+      <path d="M0 12.5h18M9 0v4" stroke="#6d805b" stroke-opacity=".17" stroke-width=".7"/>
+    </pattern>
+    <g id="cypress">
+      <path d="M0 0C-4 24-20 53-17 91c1 17 9 29 17 32 10-4 17-17 17-33C21 55 6 20 0 0Z" fill="#6e8362"/>
+      <path d="M0 30v108m0-39-9-17m9 3 10-21m-10 43 9-14M0 69-6 58" stroke="#47634b" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+    <g id="tiny-cypress">
+      <path d="M0 0C-8 20-15 44-12 61c2 13 7 21 12 24 5-3 12-14 12-26C14 38 7 16 0 0Z" fill="#9bac85"/>
+      <path d="M0 18v75m0-24 7-10m-7-7-7-15" stroke="#758962" stroke-width="1.2"/>
+    </g>
+    <g id="leaf-spray" stroke="#657957" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0C-8-40-5-84 11-126" stroke-width="1.8"/>
+      <path d="M-3-35c-18-1-27-13-25-24 14 0 25 8 25 24Zm0-21c16-1 28-10 27-21-14-1-25 5-27 21ZM0-79c-13-1-22-14-21-24 13 2 20 11 21 24Zm4-17c13 0 23-6 25-16-11-3-22 4-25 16ZM10-123c-6-10-5-23 1-29 6 10 5 21-1 29Z" fill="#b3c19b" stroke-width="1.1"/>
+    </g>
+  </defs>
+
+  <!-- Sky: quiet marks, not a photographic backdrop. -->
+  <circle cx="710" cy="138" r="53" fill="#e8dfbd" opacity=".65"/>
+  <circle cx="710" cy="138" r="65" stroke="#c4bc97" stroke-opacity=".35" stroke-width="1"/>
+  <path d="M262 180c44-18 82-13 122 0m-70-13c31-9 67-8 97 1M514 103h72m-27-7h41" stroke="#c1cdb3" stroke-width="1.2" stroke-linecap="round" opacity=".65"/>
+  <path d="m470 151 9-4 8 4m9-13 8-4 7 4m341 52 8-4 7 4" stroke="#879875" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M365 247c55-36 94-81 149-66 29 8 54 40 79 41 45 2 63-51 112-52 41 0 81 55 125 67 67 19 111-2 170-11v199H281Z" fill="#e0e6d4"/>
+  <path d="M199 357c73-18 100-52 158-55 63-4 117 30 166 4 39-21 70-59 119-60 48 0 79 21 124 18 92-6 147-53 234-39v315H165Z" fill="url(#distant-hill)"/>
+  <path d="M217 358c74-14 105-48 151-49 62-2 111 23 158 3M546 304c43-25 66-44 103-43" stroke="#b7c6a2" stroke-width="1.1" opacity=".8"/>
+  <path d="M75 477c89-4 151-72 219-70 65 2 118 49 190 22 109-41 134-117 261-110 92 5 161 71 255 57v274H0Z" fill="#cbd5b5"/>
+  <path d="M74 481c119-2 174-66 234-62 50 3 79 27 113 26m89-16c99-44 147-98 232-97 55 1 111 31 141 39" stroke="#a9ba91" stroke-width="1.2"/>
+  <path d="M464 559c44-47 51-81 70-117 30-57 87-76 158-75 24 1 53 6 70 17-93 2-144 21-163 68-17 41-32 87-70 121Z" fill="#e8e7d0"/>
+  <path d="M684 379c-71 7-118 32-138 73-19 38-30 72-57 105" stroke="#b7bc96" stroke-width="1"/>
+
+  <!-- A fictional, open-arched library on the hill. -->
+  <g>
+    <path d="M651 336V200c0-57 38-96 88-96 51 0 88 39 88 96v136Z" fill="#b9c5a3" stroke="#849872" stroke-width="1.3"/>
+    <path d="M660 336V202c0-51 33-87 79-87s79 36 79 87v134" stroke="#d7dfc4" stroke-width="5"/>
+    <path d="M675 331V203c0-44 27-73 64-73s64 29 64 73v128Z" fill="url(#arch-shadow)" stroke="#849872" stroke-width="1.3"/>
+    <path d="M686 328V205c0-37 21-63 53-63s53 26 53 63v123" stroke="#b1c099" stroke-width="1.3"/>
+    <path d="M651 200v133h24V201m128 0v132h24V200" fill="url(#wall-lines)"/>
+    <path d="M640 333h198v11H640z" fill="#b7c5a0" stroke="#829570" stroke-width="1.2"/>
+    <path d="M632 345h214v8H632z" fill="#d0d9bc" stroke="#9baa83" stroke-width="1.2"/>
+    <path d="M624 354h230v7H624z" fill="#bdcaa7"/>
+    <path d="M682 224h114m-114 40h114m-114 41h114" stroke="#c2c7a1" stroke-width="5"/>
+    <path d="M682 228h114m-114 40h114m-114 41h114" stroke="#405f46" stroke-width="2"/>
+    <g stroke="#3f5d43" stroke-width=".8">
+      <path d="M689 190h9v32h-9z" fill="#b5b892"/>
+      <path d="M700 183h7v39h-7z" fill="#899d78"/>
+      <path d="M710 186h10v36h-10z" fill="#c5b592"/>
+      <path d="m726 186 8-2 9 36-8 2z" fill="#a3ae87"/>
+      <path d="M749 182h8v40h-8z" fill="#b7c39b"/>
+      <path d="M759 190h13v32h-13z" fill="#9d8664"/>
+      <path d="M775 195h10v27h-10z" fill="#c5c6a0"/>
+      <path d="M690 239h10v23h-10z" fill="#c4c5a0"/>
+      <path d="M702 232h7v30h-7z" fill="#8fa580"/>
+      <path d="M713 233h12v29h-12z" fill="#a8b38a"/>
+      <path d="M728 238h7v24h-7z" fill="#c8b694"/>
+      <path d="M739 232h8v30h-8z" fill="#819875"/>
+      <path d="m752 237 9-2 6 25-9 2z" fill="#b7bf96"/>
+      <path d="m764 235 8-3 10 27-8 3z" fill="#a48f6d"/>
+      <path d="M688 277h8v26h-8z" fill="#9daa84"/>
+      <path d="M699 273h13v30h-13z" fill="#c4bc96"/>
+      <path d="M715 279h8v24h-8z" fill="#a8b78d"/>
+      <path d="m729 273 8-2 8 30-8 2z" fill="#b29673"/>
+      <path d="M750 276h11v27h-11z" fill="#b6c099"/>
+      <path d="M764 272h8v31h-8z" fill="#839a75"/>
+      <path d="M775 276h11v27h-11z" fill="#bfbe97"/>
+    </g>
+    <g stroke="#e1d5b3" stroke-opacity=".55" stroke-width="1">
+      <path d="M693 195v20m11-25v25m10-24v23m40-24v25m10-19v19m16-13v13M695 243v14m11-18v16m13-16v16m13-9v9m11-16v16M692 282v15m13-17v17m14-11v11m36-15v15m12-19v19m13-16v16"/>
+    </g>
+    <path d="M738 107v20m-32-14 7 19m-34-4 14 17m-29 4 19 11m-28 11 20 6m-24 22h22m97-86-7 19m34-4-14 17m29 4-19 11m28 11-20 6m24 22h-22" stroke="#839772" stroke-width="1.2"/>
+    <path d="M661 248h12m-12 32h12m-12 29h12m132-60h11m-11 32h11m-11 28h11" stroke="#829670" stroke-opacity=".5"/>
+    <path d="M638 361c58 4 153 4 209 0" stroke="#81936b" stroke-width="1.3"/>
+  </g>
+
+  <use href="#tiny-cypress" transform="translate(597 263) scale(.86)"/>
+  <use href="#tiny-cypress" transform="translate(563 294) scale(.56)"/>
+  <use href="#cypress" transform="translate(862 179) scale(1.36)"/>
+  <use href="#cypress" transform="translate(902 220) scale(1.08)"/>
+  <use href="#tiny-cypress" transform="translate(943 264) scale(.85)"/>
+  <path d="M830 352c42-1 83 7 130 31M550 366c14-6 31-10 46-10" stroke="#82966c" stroke-width="1.2"/>
+  <path d="M116 390c135-31 234-27 338-15 74 9 159 23 263 0 65-14 123-15 172-8-92-1-146 26-226 34-114 11-201-13-314-8-88 4-152 12-233 15Z" fill="url(#mist)"/>
+  <path d="M173 428c74-22 159-25 242-16 102 12 163 9 231-4" stroke="#edf0e5" stroke-opacity=".8" stroke-width="8" stroke-linecap="round"/>
+  <path d="M419 588c74-77 141-143 264-166 92-18 215-13 317 3v225H242Z" fill="url(#near-hill)"/>
+  <path d="M803 453c76-13 138-12 197-3m-147 29c49-8 97-7 147-2M280 604c125-35 187-11 292-32 54-11 102-34 149-41m-398 91c91-20 172-10 251-24 57-10 96-28 148-37m30-11c64-21 137-29 210-19m-230 47c73-29 173-42 269-29" stroke="#95a780" stroke-width="1.1" opacity=".65"/>
+  <path d="M0 493c93-5 205-51 302-54 121-4 180 85 291 106 145 26 241-9 407 5v100H0Z" fill="url(#paper-grain)"/>
+
+  <!-- Small botanical details anchor the open book in the landscape. -->
+  <g opacity=".88">
+    <use href="#leaf-spray" transform="translate(932 499) rotate(16) scale(.84)"/>
+    <use href="#leaf-spray" transform="translate(953 511) rotate(43) scale(.63)"/>
+    <use href="#leaf-spray" transform="translate(428 489) rotate(-35) scale(.54)"/>
+    <path d="M941 526c7-18 18-28 35-32m-39 19c-2-21-11-36-25-47M379 495c4-17 4-30-4-45m6 31c9-9 17-11 27-11" stroke="#738764" stroke-width="1.3" stroke-linecap="round"/>
+  </g>
+  <path d="M422 499c121-34 322-12 492 6 41 5 46 22-7 32-107 22-300 24-434-9-30-7-62-15-51-29Z" fill="#72865f" opacity=".13"/>
+
+  <!-- Cloth cover, separate page edges and individually drawn lines. -->
+  <path d="m425 414 7 75c82-7 155 16 246 66l19-2c74-39 151-57 222-44l-8-80c-105-37-161-13-233 44-83-64-168-86-253-59Z" fill="#537258" stroke="#3e5d43" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="m432 489 4 5c90-7 174 25 243 62h17c70-37 147-54 222-44l1-5" stroke="#b1ac7e" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M436 413c82-26 168-1 241 58 65-55 139-82 222-53l10 79c-83-14-155 7-221 45-83-47-161-67-245-64Z" fill="#d7cfb0" stroke="#a9a784" stroke-width="1.3"/>
+  <path d="M439 418c82-26 166 0 239 58 65-52 138-80 220-54m-458 3c82-25 166 2 239 59 66-52 139-78 220-54m-458 1c83-21 166 4 239 61 67-50 139-76 221-54m-459 0c82-20 167 7 240 61 66-47 138-74 220-53m-459-2c81-17 166 12 240 61 67-45 139-70 221-50m-460-4c82-13 165 15 241 61 68-44 139-66 221-48m-461-6c84-9 166 19 242 61 69-39 140-62 221-45m-462-8c86-6 166 21 243 62 69-39 141-58 221-42" stroke="#aea887" stroke-width=".8" opacity=".8"/>
+  <path d="M443 399c89-16 164 5 233 69l11 67c-79-49-157-75-250-70Z" fill="url(#left-page)" stroke="#a9a686" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M676 468c54-67 130-95 214-65l12 65c-84-17-156 9-215 67Z" fill="url(#right-page)" stroke="#a9a686" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M447 401c89-13 157 10 224 67m10 1c57-66 127-91 205-65" stroke="#fffdf4" stroke-width="3"/>
+  <path d="M676 468c5 17 7 43 11 67" stroke="#b3a783" stroke-width="1.2"/>
+  <path d="M677 469c-1 24 4 49 10 66" stroke="#f9f3df" stroke-width="2"/>
+  <g stroke="#a4a083" stroke-width="1.2" stroke-linecap="round" opacity=".66">
+    <path d="M468 421c57-3 108 12 163 46m-164-38c58-1 113 19 161 48m-161-39c62 3 113 23 164 52m-164-43c50 4 91 19 137 43"/>
+    <path d="M720 451c44-32 93-42 146-27m-143 36c45-31 93-40 144-28m-142 37c44-29 94-36 143-27m-140 36c36-22 73-31 109-30"/>
+  </g>
+  <path d="M677 470c7 27 7 54 13 69 4 10 10 16 22 23l-3-17 16 2c-18-12-25-27-30-49l-8-34Z" fill="#a57952"/>
+  <path d="M681 471c7 40 14 68 30 79" stroke="#d0a67d" stroke-width="1.2"/>
+  <path d="M689 540c4 4 8 7 13 8" stroke="#3e5d43" stroke-width="1.4" stroke-linecap="round"/>
+
+  <!-- A loose page, a few seeds, and engraved grass. -->
+  <path d="m589 163 37-14 24 26-34 16Z" fill="#f5f1df" stroke="#adb899" stroke-width="1.2"/>
+  <path d="m599 166 25-9m-20 15 25-9m-20 15 15-5" stroke="#afb49b" stroke-width="1"/>
+  <path d="M631 193c17 35-9 60-39 64" stroke="#a5b18f" stroke-width="1" stroke-dasharray="2 6" stroke-linecap="round"/>
+  <path d="M326 517c0-9-3-16-7-21m7 21c4-11 8-16 14-21m-10 34c4-6 9-8 14-9m489 49c1-8 3-13 7-18m-7 18c-4-6-8-9-14-10m-252 38c-1-8-3-12-6-15m6 15c3-7 6-11 11-14m-183-26c1-8-1-15-5-20m5 20c3-5 7-8 11-9" stroke="#829570" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="m354 552 12-2m-5 7 6-1m385 55 13-2m-3 6 6-1m135-39 11-2m-514-88 9-2" stroke="#a2af8e" stroke-width="1.2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <meta name="referrer" content="same-origin">
+  <title>Обратная связь — Между строк</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <style>
+    :root {
+      --bg: #f7f5ef;
+      --surface: #fffdf7;
+      --border: #ddd8cc;
+      --text: #33302a;
+      --text-muted: #7a756b;
+      --accent: #a47753;
+      --accent-hover: #8e6544;
+      --danger: #b54a3f;
+      --radius: 8px;
+      --shadow: 0 2px 12px rgba(51,48,42,.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ─────────────────────────────── */
+    .site-header {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 20px 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand { text-decoration: none; color: inherit; display: flex; align-items: center; gap: 10px; }
+    .brand:hover .brand-name { color: var(--accent); }
+
+    .brand-mark svg { display: block; }
+
+    .brand-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      transition: color .2s;
+    }
+
+    .brand-subtitle {
+      display: block;
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .separator {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .page-title-small {
+      font-size: .85rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    /* ── Main ───────────────────────────────── */
+    main {
+      flex: 1;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+    }
+
+    .intro {
+      margin-bottom: 36px;
+    }
+
+    .intro h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .intro p {
+      color: var(--text-muted);
+      font-size: .95rem;
+      max-width: 520px;
+    }
+
+    /* ── Form card ──────────────────────────── */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px;
+    }
+
+    @media (max-width: 480px) {
+      .form-card { padding: 20px 16px; }
+    }
+
+    .field {
+      margin-bottom: 24px;
+    }
+
+    .field:last-child { margin-bottom: 0; }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 520px) {
+      .field-row { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: .85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    label .req {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: .95rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(164,119,83,.15);
+    }
+
+    input.invalid, textarea.invalid, select.invalid {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(181,74,63,.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 140px;
+    }
+
+    .hint {
+      font-size: .78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .error-msg {
+      font-size: .78rem;
+      color: var(--danger);
+      margin-top: 4px;
+      display: none;
+    }
+
+    .error-msg.visible { display: block; }
+
+    /* ── Submit ─────────────────────────────── */
+    .submit-row {
+      margin-top: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 28px;
+      font-size: .95rem;
+      font-weight: 600;
+      font-family: inherit;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+    }
+
+    .button:active { transform: scale(.98); }
+
+    .button-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .button-primary:hover { background: var(--accent-hover); }
+
+    .button-primary:disabled {
+      background: var(--border);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .privacy-note {
+      font-size: .78rem;
+      color: var(--text-muted);
+      max-width: 320px;
+    }
+
+    /* ── Success banner ─────────────────────── */
+    .success-banner {
+      display: none;
+      text-align: center;
+      padding: 48px 20px;
+    }
+
+    .success-banner.visible { display: block; }
+
+    .success-icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+    }
+
+    .success-banner h2 {
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+    }
+
+    .success-banner p {
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    /* ── Footer ─────────────────────────────── */
+    footer {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 20px 28px;
+      font-size: .78rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="brand" href="td_hopto.html" aria-label="Между строк — на главную">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="32" height="34" viewBox="0 0 32 34" fill="none">
+          <path d="M4 5.5c4.3-1 8.3.1 12 3.2 3.7-3.1 7.7-4.2 12-3.2v22c-4.3-1-8.3.1-12 3.2-3.7-3.1-7.7-4.2-12-3.2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M16 9v21M8 11c1.6 0 3 .5 4.5 1.4M8 16c1.6 0 3 .5 4.5 1.4M19.5 12.4c1.5-.9 2.9-1.4 4.5-1.4M19.5 17.4c1.5-.9 2.9-1.4 4.5-1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M23 2v6l-2-1.5L19 8V2" fill="#a47753"/>
+        </svg>
+      </span>
+      <span>
+        <span class="brand-name">Между строк</span>
+        <span class="brand-subtitle">МАСТЕРСКАЯ ГРАМОТНОСТИ</span>
+      </span>
+    </a>
+    <span class="separator"></span>
+    <span class="page-title-small">Обратная связь</span>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>Напишите нам</h1>
+      <p>Замечание, предложение или вопрос — всё это помогает делать «Между строк» лучше. Мы читаем каждое сообщение.</p>
+    </div>
+
+    <div class="form-card" id="formCard">
+      <form id="feedbackForm" novalidate>
+        <div class="field-row">
+          <div class="field">
+            <label for="fname">Имя <span class="req">*</span></label>
+            <input type="text" id="fname" name="name" required autocomplete="name" placeholder="Как вас зовут?">
+            <span class="error-msg" id="fnameErr">Пожалуйста, укажите имя.</span>
+          </div>
+          <div class="field">
+            <label for="femail">Электронная почта <span class="req">*</span></label>
+            <input type="email" id="femail" name="email" required autocomplete="email" placeholder="name@example.com">
+            <span class="error-msg" id="femailErr">Укажите корректный адрес почты.</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fsubject">Тема</label>
+          <select id="fsubject" name="subject">
+            <option value="">— выберите тему —</option>
+            <option value="bug">Ошибка на сайте</option>
+            <option value="suggestion">Предложение</option>
+            <option value="content">Контент и истории</option>
+            <option value="account">Учётная запись</option>
+            <option value="other">Другое</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fmessage">Сообщение <span class="req">*</span></label>
+          <textarea id="fmessage" name="message" required placeholder="Опишите, что у вас на уме…"></textarea>
+          <span class="hint">Минимум 10 символов.</span>
+          <span class="error-msg" id="fmessageErr">Напишите подробнее — хотя бы 10 символов.</span>
+        </div>
+
+        <div class="submit-row">
+          <button type="submit" class="button button-primary" id="submitBtn">Отправить</button>
+          <span class="privacy-note">Нажимая кнопку, вы соглашаетесь с обработкой сообщения для ответа вам.</span>
+        </div>
+      </form>
+    </div>
+
+    <div class="success-banner" id="successBanner">
+      <div class="success-icon" aria-hidden="true">&#10003;</div>
+      <h2>Спасибо!</h2>
+      <p>Ваше сообщение отправлено. Мы постараемся ответить как можно скорее.</p>
+      <button type="button" class="button button-primary" onclick="resetForm()">Отправить ещё</button>
+    </div>
+  </main>
+
+  <footer>
+    <a href="td_hopto.html">&larr; На главную</a>
+  </footer>
+
+  <script>
+    (function () {
+      var form     = document.getElementById('feedbackForm');
+      var card     = document.getElementById('formCard');
+      var banner   = document.getElementById('successBanner');
+      var btn      = document.getElementById('submitBtn');
+
+      var fields = [
+        { input: document.getElementById('fname'),    err: document.getElementById('fnameErr'),    check: function (v) { return v.trim().length > 0; } },
+        { input: document.getElementById('femail'),   err: document.getElementById('femailErr'),   check: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); } },
+        { input: document.getElementById('fmessage'), err: document.getElementById('fmessageErr'), check: function (v) { return v.trim().length >= 10; } }
+      ];
+
+      // Live validation on blur
+      fields.forEach(function (f) {
+        f.input.addEventListener('blur', function () { validate(f); });
+        f.input.addEventListener('input', function () {
+          if (f.input.classList.contains('invalid')) validate(f);
+        });
+      });
+
+      function validate(f) {
+        var ok = f.check(f.input.value);
+        f.input.classList.toggle('invalid', !ok);
+        f.err.classList.toggle('visible', !ok);
+        return ok;
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var allOk = true;
+        fields.forEach(function (f) { if (!validate(f)) allOk = false; });
+        if (!allOk) return;
+
+        btn.disabled = true;
+        btn.textContent = 'Отправляем\u2026';
+
+        var payload = {
+          name:    document.getElementById('fname').value,
+          email:   document.getElementById('femail').value,
+          subject: document.getElementById('fsubject').value,
+          message: document.getElementById('fmessage').value
+        };
+
+        fetch('feedback-handler.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        })
+        .then(function (resp) {
+          return resp.json().then(function (d) { return { s: resp.status, d: d }; });
+        })
+        .then(function (result) {
+          if (result.s >= 400) {
+            alert(result.d.error || 'Произошла ошибка.');
+            btn.disabled = false;
+            btn.textContent = 'Отправить';
+            return;
+          }
+          form.reset();
+          fields.forEach(function (f) {
+            f.input.classList.remove('invalid');
+            f.err.classList.remove('visible');
+          });
+          card.style.display = 'none';
+          banner.classList.add('visible');
+          btn.disabled = false;
+          btn.textContent = 'Отправить';
+        })
+        .catch(function () {
+          alert('Сеть недоступна. Попробуйте позже.');
+          btn.disabled = false;
+          btn.textContent = 'Отправить';
+        });
+      });
+
+      window.resetForm = function () {
+        banner.classList.remove('visible');
+        card.style.display = '';
+      };
+    })();
+  </script>
+</body>
+</html>

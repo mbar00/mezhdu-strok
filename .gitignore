@@ -1,0 +1,15 @@
+# Секреты и локальные настройки — не коммитить
+*.local.php
+.env
+cohere-usage.jsonl
+cohere-debug-response.json
+
+# Журналы и резервные копии
+*.log
+fill.log
+*.zip
+!docs/*.md
+
+# Служебное
+.DS_Store
+Thumbs.db

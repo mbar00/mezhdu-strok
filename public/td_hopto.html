@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <meta name="referrer" content="same-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="description" content="Между строк — мастерская грамотности. Новые истории, четыре правила русского языка и практика в своём темпе.">
+  <title>Между строк — мастерская грамотности</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="stylesheet" href="css/style1.css?v=20261124">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Перейти к практике</a>
+
+  <header class="site-header page-width">
+    <a class="brand" href="#" aria-label="Между строк — на начало страницы">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="32" height="34" viewBox="0 0 32 34" fill="none">
+          <path d="M4 5.5c4.3-1 8.3.1 12 3.2 3.7-3.1 7.7-4.2 12-3.2v22c-4.3-1-8.3.1-12 3.2-3.7-3.1-7.7-4.2-12-3.2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M16 9v21M8 11c1.6 0 3 .5 4.5 1.4M8 16c1.6 0 3 .5 4.5 1.4M19.5 12.4c1.5-.9 2.9-1.4 4.5-1.4M19.5 17.4c1.5-.9 2.9-1.4 4.5-1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M23 2v6l-2-1.5L19 8V2" fill="#a47753"/>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <span class="brand-name">Между строк</span>
+        <span class="brand-subtitle">МАСТЕРСКАЯ ГРАМОТНОСТИ</span>
+      </span>
+    </a>
+    <div class="header-note">
+      <span class="header-caption">Русский язык. В своём темпе.</span>
+      <span class="ai-badge"><svg class="ai-spark" aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="M10 1v18M1 10h18M3.6 3.6l12.8 12.8M3.6 16.4 16.4 3.6" stroke="currentColor" stroke-width="1.4"/></svg> ИИ-истории</span>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-width" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-art" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <p class="eyebrow">Хорошая история начинается с внимания</p>
+        <h1 id="hero-title">У каждой истории<br>есть свои правила.</h1>
+        <p class="hero-description">Оригинальная проза от ИИ, около 3 000 знаков и 9 правил русского языка. Истории подготовлены заранее. Читайте между строк — и находите место для каждого знака.</p>
+        <span class="hero-flourish" aria-hidden="true"></span>
+      </div>
+      <span class="illustration-caption" aria-hidden="true">Маленькое путешествие в большой язык</span>
+    </section>
+
+    <div class="workshop-layout">
+      <div class="workshop-main">
+        <section class="story-card panel" aria-labelledby="story-section-title">
+          <div class="section-topline">
+            <h2 id="story-section-title" class="section-label"><span class="section-number">01</span> История</h2>
+          </div>
+          <h3 id="genre" class="story-title">Жанр ещё не выбран</h3>
+          <p id="story-meta" class="story-meta">Новый сюжет. Новый повод вспомнить правила.</p>
+          <div class="story-actions">
+            <button id="generate" class="button button-primary" type="button">Получить историю</button>
+            <button id="demo" class="button button-text" type="button">Попробовать пример</button>
+          </div>
+          <p id="generation-note" class="small-note">Оригинальные ИИ-истории подготовлены заранее и ждут в очереди. Жанр станет сюрпризом.</p>
+          <div class="story-status">
+            <p id="status" role="status" aria-live="polite" aria-atomic="true">Получите историю из очереди или начните с демонстрационного примера.</p>
+            <span id="connection-status" role="status" aria-live="polite" aria-atomic="true">Проверяем подключение</span>
+          </div>
+          <details id="setup" class="setup-details" hidden>
+            <summary>Как подключить и пополнить очередь историй</summary>
+            <div class="details-content">
+              <p>Импортируйте <code>schema.sql</code> в существующую базу MySQL. Готовые истории хранятся в этой базе.</p>
+              <p>На сервере включите расширение PHP <code>pdo_mysql</code> и задайте <code>DB_HOST</code>, <code>DB_NAME</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code> в <code>db-config.local.php</code> (рекомендуется вне публичной папки, путь — в <code>TOTDICT_DB_CONFIG_FILE</code>) или в переменных окружения. Они должны быть доступны PHP-серверу и CLI, а не храниться в HTML или JavaScript.</p>
+              <p>Единый генератор <code>fill_queue.php</code> поддерживает локальную OpenAI-совместимую модель, Z.AI и Cohere. Выберите провайдера через <code>--provider=local|zai|cohere</code> или <code>GENERATOR_PROVIDER</code> в <code>llm-config.local.php</code>. Ключи Z.AI и Cohere хранятся в этом же приватном файле; путь к нему задаётся в <code>TOTDICT_LLM_CONFIG_FILE</code>. Каждый запуск проверяет очередь, делает максимум один запрос к модели и выходит; для регулярного пополнения используйте cron.</p>
+              <p>Страница только получает готовые истории — она не запускает генерацию. Полученная история резервируется на 24 часа и удаляется из очереди только после проверки. Проверка подключения не расходует очередь. Если очередь пуста, попробуйте позже или откройте демонстрационный пример.</p>
+            </div>
+          </details>
+        </section>
+
+        <section class="practice-card panel" aria-labelledby="practice-title">
+          <div class="section-topline">
+            <h2 id="practice-title" class="section-label"><span class="section-number">02</span> Практика</h2>
+            <span class="practice-caption">Внимание к деталям</span>
+          </div>
+          <div id="mode-tabs" class="mode-tabs" role="tablist" aria-label="Режим практики">
+            <button id="mode-syntax" type="button" role="tab" data-mode="syntax" aria-selected="true" aria-controls="editor-area">Грамматика</button>
+            <button id="mode-dictation" type="button" role="tab" data-mode="dictation" aria-selected="false" aria-controls="editor-area" hidden>Диктант</button>
+            <button id="mode-nn" type="button" role="tab" data-mode="nn" aria-selected="false" aria-controls="editor-area">Н или НН</button>
+          </div>
+          <p id="mode-hint" class="mode-hint">Верните пропущенные знаки препинания и выберите Н или НН. Слова и сюжет уже на своих местах.</p>
+
+          <div id="audio-controls" class="audio-controls" role="group" aria-label="Прослушивание диктанта" hidden>
+            <div class="audio-topline">
+              <span class="audio-heading">Слушайте и записывайте</span>
+              <span id="audio-position">Диктант ещё не начат</span>
+            </div>
+            <div class="audio-actions">
+              <button id="audio-prev" class="button button-icon" type="button" title="Предыдущий фрагмент" aria-label="Предыдущий фрагмент">←</button>
+              <button id="audio-play" class="button button-secondary" type="button">Слушать</button>
+              <button id="audio-next" class="button button-icon" type="button" title="Следующий фрагмент" aria-label="Следующий фрагмент">→</button>
+              <label class="audio-rate-label" for="audio-rate">Темп
+                <select id="audio-rate">
+                  <option value="0.7">0,7×</option>
+                  <option value="0.85">0,85×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.15">1,15×</option>
+                </select>
+              </label>
+            </div>
+            <p id="audio-note" class="small-note">Озвучивание зависит от голосов, доступных в вашем браузере. Фрагмент можно прослушать повторно.</p>
+          </div>
+
+          <div id="editor-area" class="editor-area" role="tabpanel" aria-labelledby="mode-syntax">
+            <div class="editor-heading">
+              <label id="editor-label" for="mytxt">Ваш текст</label>
+              <span class="editor-instruction">Можно писать с клавиатуры</span>
+            </div>
+            <div class="writing-surface">
+              <div id="keyboard" class="keyboard" role="toolbar" aria-label="Знаки препинания и редактирование">
+                <div class="keyboard-group">
+                  <button type="button" data-insert="," title="Вставить запятую" aria-label="Запятая">,</button>
+                  <button type="button" data-insert=";" title="Вставить точку с запятой" aria-label="Точка с запятой">;</button>
+                  <button type="button" data-insert=":" title="Вставить двоеточие" aria-label="Двоеточие">:</button>
+                  <button type="button" data-insert="—" title="Вставить тире" aria-label="Тире">—</button>
+                  <button type="button" data-insert="«" title="Вставить открывающую кавычку" aria-label="Открывающая кавычка">«</button>
+                  <button type="button" data-insert="»" title="Вставить закрывающую кавычку" aria-label="Закрывающая кавычка">»</button>
+                  <button type="button" data-insert="(" title="Вставить открывающую скобку" aria-label="Открывающая скобка">(</button>
+                  <button type="button" data-insert=")" title="Вставить закрывающую скобку" aria-label="Закрывающая скобка">)</button>
+                  <button type="button" data-insert="н" title="Вставить букву н" aria-label="Буква н">н</button>
+                  <button class="key-space" type="button" data-insert=" " title="Вставить пробел" aria-label="Пробел">пробел</button>
+                </div>
+                <div class="keyboard-group keyboard-edit">
+                  <button type="button" data-edit="backspace" title="Удалить символ слева" aria-label="Удалить символ слева">⌫</button>
+                  <button class="key-delete" type="button" data-edit="delete" title="Удалить символ справа" aria-label="Удалить символ справа">del</button>
+                  <button type="button" data-edit="left" title="Переместить курсор влево" aria-label="Курсор влево">←</button>
+                  <button type="button" data-edit="right" title="Переместить курсор вправо" aria-label="Курсор вправо">→</button>
+                </div>
+              </div>
+              <textarea id="mytxt" rows="12" maxlength="10000" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="mode-hint progress-note" placeholder="Здесь начнётся ваша практика.&#10;&#10;Получите готовую историю или попробуйте пример — и текст появится на этой странице." disabled></textarea>
+              <div class="editor-bottomline">
+                <span id="char-count">0 знаков</span>
+                <span id="progress-note">Текст появится после загрузки истории или примера</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="practice-actions">
+            <button id="compare" class="button button-primary" type="button" disabled>Проверить текст</button>
+            <button id="reset" class="button button-text" type="button" disabled>Начать заново</button>
+          </div>
+          <p id="dictation-count" class="practice-footnote dictation-count" role="status" aria-live="polite">Закончено диктантов: <strong id="dictation-count-value">0</strong></p>
+          <p class="practice-footnote">Не спешите: здесь важнее разобраться, чем закончить быстрее.</p>
+        </section>
+
+        <section id="results" class="results-card panel" aria-labelledby="result-summary" tabindex="-1" hidden>
+          <p class="eyebrow">Разбор истории</p>
+          <h2 id="result-summary">Посмотрим на детали</h2>
+          <p class="results-intro">Сравнение с авторским вариантом этой истории. Расхождения не всегда означают ошибку: в русском языке возможны разные решения.</p>
+          <div class="diff-legend" aria-label="Обозначения в сравнении">
+            <span><span class="legend-insert" aria-hidden="true">+</span> Добавлено из оригинала</span>
+            <span><span class="legend-delete" aria-hidden="true">−</span> Отличается от оригинала</span>
+          </div>
+          <div id="diff-output" class="diff-output" aria-label="Сравнение вашего текста с оригиналом"></div>
+          <details id="original-details" class="original-details">
+            <summary>Прочитать оригинал целиком</summary>
+            <div id="original-text" class="original-text"></div>
+          </details>
+          <div class="examples-heading">
+            <span class="section-number" aria-hidden="true">§</span>
+            <h3>Правила в контексте</h3>
+          </div>
+          <div id="rule-examples" class="rule-examples"></div>
+          <p class="small-note">Объяснения AI могут быть неточными. Если сомневаетесь, сверьтесь со справочником по русскому языку.</p>
+        </section>
+      </div>
+
+      <aside class="workshop-sidebar" aria-labelledby="rules-title">
+        <section class="rules-card panel">
+          <div class="sidebar-topline">
+            <span class="eyebrow">На полях</span>
+            <span id="rule-count" class="rule-count">9 правил</span>
+          </div>
+          <h2 id="rules-title">Вспомнить главное</h2>
+          <p class="sidebar-intro">Одна история — несколько поводов присмотреться к языку.</p>
+          <ol class="rule-list">
+            <li class="rule-card">
+              <span class="rule-symbol" aria-hidden="true">« »</span>
+              <div>
+                <h3>Прямая речь</h3>
+                <p>Кавычки, тире и слова автора: у каждого своя роль.</p>
+              </div>
+            </li>
+            <li class="rule-card">
+              <span class="rule-symbol" aria-hidden="true">,</span>
+              <div>
+                <h3>Сложноподчинённые</h3>
+                <p>Найдите главное и придаточное, чтобы увидеть границу.</p>
+              </div>
+            </li>
+            <li class="rule-card">
+              <span class="rule-symbol rule-symbol-small" aria-hidden="true">, и</span>
+              <div>
+                <h3>Сложносочинённые</h3>
+                <p>Две основы, один союз. Нужна ли между ними запятая?</p>
+              </div>
+            </li>
+            <li class="rule-card">
+              <span class="rule-symbol rule-symbol-small" aria-hidden="true">нн</span>
+              <div>
+                <h3>Н и НН</h3>
+                <p>Обратите внимание на часть речи и зависимые слова.</p>
+              </div>
+            </li>
+            <li class="rule-card">
+              <span class="rule-symbol rule-symbol-small" aria-hidden="true">прич.</span>
+              <div>
+                <h3>Причастные и деепричастные обороты</h3>
+                <p>Ищите обороты и проверяйте обособление.</p>
+              </div>
+            </li>
+            <li class="rule-card">
+              <span class="rule-symbol" aria-hidden="true">—</span>
+              <div>
+                <h3>Тире</h3>
+                <p>В прямой речи и между частями сложного предложения.</p>
+              </div>
+            </li>
+            <li class="rule-card">
+              <span class="rule-symbol" aria-hidden="true">:</span>
+              <div>
+                <h3>Двоеточие</h3>
+                <p>После слов автора и перед однородными членами.</p>
+              </div>
+            </li>
+            <li class="rule-card">
+              <span class="rule-symbol rule-symbol-small" aria-hidden="true">и</span>
+              <div>
+                <h3>Однородные члены</h3>
+                <p>Проверьте, нет ли общего второстепенного члена.</p>
+              </div>
+            </li>
+            <li class="rule-card">
+              <span class="rule-symbol rule-symbol-small" aria-hidden="true">не</span>
+              <div>
+                <h3>Частица «не»</h3>
+                <p>Слитное и раздельное написание с разными частями речи.</p>
+              </div>
+            </li>
+          </ol>
+          <p class="rules-footnote">Примеры из вашей истории и объяснения появятся после проверки.</p>
+        </section>
+
+        <section class="how-to-card" aria-labelledby="how-to-title">
+          <h2 id="how-to-title">От истории — к уверенности</h2>
+          <ol class="how-to-list">
+            <li><span>1</span><p>Получите историю.<br><small>Готовый текст из очереди или пример.</small></p></li>
+            <li><span>2</span><p>Выберите свой режим.<br><small>Знаки, диктант или только Н и НН.</small></p></li>
+            <li><span>3</span><p>Разберитесь в деталях.<br><small>Сравните текст и вспомните правила.</small></p></li>
+          </ol>
+          <div class="margin-note">
+            <span class="margin-note-mark" aria-hidden="true">∗</span>
+            <p>Не экзамен, а привычка<br>писать чуть внимательнее.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer page-width">
+    <span class="footer-brand">Между строк</span>
+    <p>Тренажёр сравнивает текст с оригиналом, а не заменяет универсальную проверку грамотности. Объяснения AI могут содержать ошибки.</p>
+    <a href="feedback.html">Обратная связь</a>
+    <a href="#main-content">К практике <span aria-hidden="true">↑</span></a>
+  </footer>
+
+  <dialog id="confirm-replace" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-description">
+    <p class="eyebrow">Начать с чистого листа</p>
+    <h2 id="confirm-title">Заменить текущую историю?</h2>
+    <p id="confirm-description">После успешной загрузки новой истории черновики всех режимов будут заменены. Непроверенная история останется зарезервированной на 24 часа. Если загрузка не удастся, текущий текст сохранится.</p>
+    <div class="dialog-actions">
+      <button id="confirm-cancel" class="button button-secondary" type="button" autofocus>Остаться в истории</button>
+      <button id="confirm-accept" class="button button-primary" type="button">Заменить историю</button>
+    </div>
+  </dialog>
+
+  <noscript><div class="noscript-note page-width">Для работы тренажёра нужен JavaScript. Включите его в настройках браузера и обновите страницу.</div></noscript>
+  <script type="module" src="js/keyboard2.js?v=20261124-5"></script>
+</body>
+</html>
